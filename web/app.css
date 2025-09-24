@@ -1,0 +1,367 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --ring: 240 4.9% 83.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/* Force dark mode for Google Keep clone */
+.google-keep-dark {
+  color-scheme: dark;
+}
+
+.google-keep-dark * {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 240 5.9% 10%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --ring: 240 4.9% 83.9%;
+}
+
+@layer components {
+  /* Masonry/Grid layout for cards */
+  .cards-masonry {
+    column-count: auto;
+    column-width: 240px;
+    column-gap: 16px;
+    padding: 16px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    padding: 16px;
+  }
+
+  /* Google Keep card styling */
+  .keep-card {
+    @apply bg-card text-card-foreground rounded-lg shadow-sm border border-border;
+    break-inside: avoid;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .keep-card:hover {
+    @apply shadow-md;
+    transform: translateY(-2px);
+    border-color: hsl(var(--ring));
+  }
+
+  .keep-card:active {
+    transform: translateY(0);
+    transition: all 0.1s ease-in-out;
+  }
+
+  /* Card content styling */
+  .keep-card-content {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.4;
+    color: hsl(var(--foreground));
+  }
+
+  /* Draggable card states */
+  .keep-card.dragging {
+    opacity: 0.5;
+    transform: rotate(5deg) scale(0.95);
+    z-index: 1000;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .keep-card.drag-over {
+    border: 2px dashed hsl(var(--ring));
+    background-color: hsl(var(--accent));
+  }
+
+  /* Card color variants */
+  .keep-card.yellow {
+    background-color: #fef3c7;
+    border-color: #fbbf24;
+  }
+
+  .keep-card.pink {
+    background-color: #fce7f3;
+    border-color: #f472b6;
+  }
+
+  .keep-card.blue {
+    background-color: #dbeafe;
+    border-color: #60a5fa;
+  }
+
+  .keep-card.green {
+    background-color: #d1fae5;
+    border-color: #34d399;
+  }
+
+  .keep-card.purple {
+    background-color: #e9d5ff;
+    border-color: #a78bfa;
+  }
+
+  /* Dark mode card colors */
+  .google-keep-dark .keep-card.yellow {
+    background-color: #451a03;
+    border-color: #d97706;
+    color: #fef3c7;
+  }
+
+  .google-keep-dark .keep-card.pink {
+    background-color: #500724;
+    border-color: #ec4899;
+    color: #fce7f3;
+  }
+
+  .google-keep-dark .keep-card.blue {
+    background-color: #0c4a6e;
+    border-color: #0ea5e9;
+    color: #dbeafe;
+  }
+
+  .google-keep-dark .keep-card.green {
+    background-color: #064e3b;
+    border-color: #10b981;
+    color: #d1fae5;
+  }
+
+  .google-keep-dark .keep-card.purple {
+    background-color: #3c1a78;
+    border-color: #8b5cf6;
+    color: #e9d5ff;
+  }
+
+  /* Text bot/input area at bottom */
+  .text-bot {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    @apply bg-card border border-border rounded-full shadow-lg;
+    padding: 12px 24px;
+    min-width: 300px;
+    max-width: 600px;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .text-bot:hover {
+    @apply shadow-xl;
+    transform: translateX(-50%) translateY(-4px);
+  }
+
+  .text-bot-input {
+    @apply bg-transparent border-none outline-none text-foreground placeholder-muted-foreground;
+    width: 100%;
+    font-size: 14px;
+    resize: none;
+  }
+
+  .text-bot-expanded {
+    border-radius: 8px;
+    padding: 16px;
+    bottom: 24px;
+  }
+
+  /* Floating action button */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    @apply bg-primary text-primary-foreground shadow-lg;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    z-index: 99;
+  }
+
+  .fab:hover {
+    transform: scale(1.1);
+    @apply shadow-xl;
+  }
+
+  /* App container styling */
+  .keep-app {
+    background-color: hsl(var(--background));
+    min-height: 100vh;
+    transition: background-color 0.3s ease-in-out;
+  }
+
+  /* Header/toolbar styling */
+  .keep-header {
+    @apply bg-card border-b border-border;
+    padding: 12px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+    background-color: hsla(var(--card) / 0.8);
+  }
+
+  /* Search bar styling */
+  .keep-search {
+    @apply bg-secondary border border-border rounded-full;
+    padding: 8px 16px;
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .keep-search:focus-within {
+    @apply shadow-md;
+    border-color: hsl(var(--ring));
+  }
+
+  .keep-search input {
+    @apply bg-transparent border-none outline-none text-foreground placeholder-muted-foreground flex-1;
+    font-size: 16px;
+  }
+
+  /* Animation utilities */
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .cards-masonry {
+      column-count: 1;
+      column-width: auto;
+    }
+
+    .cards-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .text-bot {
+      min-width: calc(100vw - 32px);
+      max-width: calc(100vw - 32px);
+    }
+
+    .keep-header {
+      padding: 8px 16px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .keep-card {
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .cards-masonry,
+    .cards-grid {
+      padding: 8px;
+      gap: 12px;
+    }
+  }
+}
