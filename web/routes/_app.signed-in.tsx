@@ -155,9 +155,21 @@ export default function () {
   const [editingCard, setEditingCard] = useState<string | null>(null);
   const [editContent, setEditContent] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const bottomInputRef = useRef<HTMLTextAreaElement>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
   const inputContainerRef = useRef<HTMLDivElement>(null);
+
+  // Early return if user is not available (during sign-out or loading)
+  if (!user || isSigningOut) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+        <div className="text-white/60 text-sm font-light">
+          {isSigningOut ? "Signing out..." : "Loading..."}
+        </div>
+      </div>
+    );
+  }
 
   // Dnd sensors
   const sensors = useSensors(
@@ -167,8 +179,8 @@ export default function () {
     })
   );
 
-  // Fetch user's cards
-  const [{ data: cards, fetching }, refetch] = useFindMany(api.card, {
+  // Fetch user's cards - only if user exists
+  const [{ data: cards, fetching, error: cardsError }, refetch] = useFindMany(api.card, {
     filter: { userId: { equals: user.id } },
     sort: [
       { positionY: "Ascending" },
@@ -210,40 +222,52 @@ export default function () {
   }, []);
 
   const handleCreateCard = async () => {
-    if (!newCardContent.trim()) return;
+    if (!newCardContent.trim() || !user) return;
 
-    // Create card with grid position
-    const existingCards = cards || [];
-    const columns = 4; // Number of columns in grid
-    const nextPosition = existingCards.length;
-    const row = Math.floor(nextPosition / columns);
-    const col = nextPosition % columns;
+    try {
+      // Create card with grid position
+      const existingCards = cards || [];
+      const columns = 4; // Number of columns in grid
+      const nextPosition = existingCards.length;
+      const row = Math.floor(nextPosition / columns);
+      const col = nextPosition % columns;
 
-    await createCard({
-      content: newCardContent.trim(),
-      backgroundColor: "#2d2b28", // Fixed color for all cards
-      positionX: col * 250 + 20, // Column-based positioning
-      positionY: row * 200 + 20, // Row-based positioning
-      user: { _link: user.id },
-    });
+      await createCard({
+        content: newCardContent.trim(),
+        backgroundColor: "#2d2b28", // Fixed color for all cards
+        positionX: col * 250 + 20, // Column-based positioning
+        positionY: row * 200 + 20, // Row-based positioning
+        user: { _link: user.id },
+      });
 
-    setNewCardContent("");
-    refetch();
+      setNewCardContent("");
+      refetch();
+    } catch (error) {
+      console.error('Error creating card:', error);
+    }
   };
 
   const handleUpdateCard = async (cardId: string, content: string) => {
-    await updateCard({
-      id: cardId,
-      content,
-    });
-    setEditingCard(null);
-    setEditContent("");
-    refetch();
+    try {
+      await updateCard({
+        id: cardId,
+        content,
+      });
+      setEditingCard(null);
+      setEditContent("");
+      refetch();
+    } catch (error) {
+      console.error('Error updating card:', error);
+    }
   };
 
   const handleDeleteCard = async (cardId: string) => {
-    await deleteCard({ id: cardId });
-    refetch();
+    try {
+      await deleteCard({ id: cardId });
+      refetch();
+    } catch (error) {
+      console.error('Error deleting card:', error);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -272,30 +296,51 @@ export default function () {
       const newIndex = cards?.findIndex((card) => card.id === over.id) ?? -1;
 
       if (oldIndex !== -1 && newIndex !== -1 && cards) {
-        const newCards = arrayMove(cards, oldIndex, newIndex);
+        try {
+          const newCards = arrayMove(cards, oldIndex, newIndex);
 
-        // Update positions for all cards
-        const columns = 4; // Match the grid columns
-        const updates = newCards.map((card, index) => {
-          const row = Math.floor(index / columns);
-          const col = index % columns;
-          return updateCard({
-            id: card.id,
-            positionX: col * 250 + 20,
-            positionY: row * 200 + 20,
+          // Update positions for all cards
+          const columns = 4; // Match the grid columns
+          const updates = newCards.map((card, index) => {
+            const row = Math.floor(index / columns);
+            const col = index % columns;
+            return updateCard({
+              id: card.id,
+              positionX: col * 250 + 20,
+              positionY: row * 200 + 20,
+            });
           });
-        });
 
-        await Promise.all(updates);
-        refetch();
+          await Promise.all(updates);
+          refetch();
+        } catch (error) {
+          console.error('Error updating card positions:', error);
+        }
       }
     }
   };
 
   const handleSignOut = async () => {
-    await signOut({ id: user.id });
-    navigate("/");
+    if (!user || isSigningOut) return;
+    
+    try {
+      setIsSigningOut(true);
+      await signOut({ id: user.id });
+      navigate("/");
+    } catch (error) {
+      console.error('Error signing out:', error);
+      setIsSigningOut(false);
+    }
   };
+
+  // Handle errors
+  if (cardsError) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+        <div className="text-red-400 text-sm font-light">Error loading your notes. Please try refreshing the page.</div>
+      </div>
+    );
+  }
 
   if (fetching && !cards) {
     return (
